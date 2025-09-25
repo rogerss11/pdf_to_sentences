@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd"
+ xmlns:xlink="http://www.w3.org/1999/xlink">
+        <teiHeader xml:lang="en">
+                <fileDesc>
+                        <titleStmt>
+                                <title level="a" type="main">Synia: Displaying data from Wikibases</title>
+                        </titleStmt>
+                        <publicationStmt>
+                                <publisher/>
+                                <availability status="unknown"><licence/></availability>
+                        </publicationStmt>
+                        <sourceDesc>
+                                <biblStruct>
+                                        <analytic>
+                                                <author>
+                                                        <persName><forename type="first">Årup</forename><surname>Finn</surname></persName>
+                                                        <affiliation key="aff0">
+                                                                <orgName type="institution">Technical University of Denmark</orgName>
+                                                        </affiliation>
+                                                </author>
+                                                <author>
+                                                        <persName><surname>Nielsen</surname></persName>
+                                                        <affiliation key="aff0">
+                                                                <orgName type="institution">Technical University of Denmark</orgName>
+                                                        </affiliation>
+                                                </author>
+                                                <title level="a" type="main">Synia: Displaying data from Wikibases</title>
+                                        </analytic>
+                                        <monogr>
+                                                <imprint>
+                                                        <date/>
+                                                </imprint>
+                                        </monogr>
+                                        <idno type="MD5">C90620C2AF71310C0C376F1AF0EE8428</idno>
+                                </biblStruct>
+                        </sourceDesc>
+                </fileDesc>
+                <encodingDesc>
+                        <appInfo>
+                                <application version="0.8.2-SNAPSHOT" ident="GROBID" when="2025-09-25T12:58+0000">
+                                        <desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+                                        <ref target="https://github.com/kermitt2/grobid"/>
+                                </application>
+                        </appInfo>
+                </encodingDesc>
+                <profileDesc>
+                        <textClass>
+                                <keywords>
+                                        <term>Wikidata</term>
+                                        <term>Wikibase</term>
+                                        <term>SPARQL</term>
+                                </keywords>
+                        </textClass>
+                        <abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p>I present an agile method and a tool to display data from Wikidata and other Wikibase instances via SPARQL queries. The work-inprogress combines ideas from the Scholia Web application and the Listeria tool.</p></div>
+                        </abstract>
+                </profileDesc>
+        </teiHeader>
+        <text xml:lang="en">
+                <body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Introduction</head><p>Scholia is a Web application running from the Wikimedia Foundation Toolforge server at <ref type="url" target="http://scholia.toolforge.org">http://scholia. toolforge.org</ref>.</p><p>It displays data from Wikidata via SPARQL queries to the Wikidata Query Service (WDQS), particularly showing metadata about scientific publications <ref type="bibr" target="#b0">(Nielsen et al., 2017)</ref>, chemical information <ref type="bibr" target="#b8">(Willighagen et al., 2018)</ref>, and software <ref type="bibr" target="#b5">(Rasberry and Mietchen, 2022)</ref>. The Web application is implemented with the Python Flask framework and SPARQL templates are defined with Jinja2 templates that are read during the application startup and interpolated based on the Scholia user browsing. Two other tools use a similar Flask/SPARQL template approach to display Wikidata data: Ordia is specialized for the lexicographic part of Wikidata <ref type="bibr" target="#b4">(Nielsen, 2019)</ref> and CVRminer on Danish companies. Common limitations for these tools are currently 1. The tools are bound to the Wikidata WDQS endpoint 2. The language is fixed to English 3. Development of new panels and aspects requires the involvement of software developers.</p><p>For Magnus Manske's Listeria tool, wiki editors define MediaWiki templates with SPARQL queries on wikipages. The Listeria bot then edits on behalf of the user and generate tables on the wikipage according to the SPARQL query.</p><p>The approach I will describe here was first explored in a specific instance of a Wikibase for data related to environmental impact assessment reports <ref type="bibr">(Nielsen et al.,</ref> </p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Methods</head><p>I call the tool Synia with the canonical homepage set up at <ref type="url" target="https://synia.toolforge.org/">https://synia.toolforge.org/</ref>. The implementation is a serverless single-page application (SPA) consisting of a simple HTML page and some JavaScript. Instead of storing the SPARQL templates along with the Web application, the templates are stored on wikipages. The URL pattern of Scholia is borrowed and changed to use URI fragments to control which wikipage should be read and what values should be interpolated in the template. Table <ref type="table" target="#tab_0">1</ref> shows some of the mapping between the URI fragment and the wikipage. A pseudonamespace, Wikidata:Synia, is used as the default for grouping the templates. If the template is not defined on the wiki Synia creates a link, so a user/editor can create the template. Faceted search is supported, e.g., "#venue/Q15817015/topic/Q2013" shows information about the topic Wikidata occurring in the journal Semantic Web. Aspects with multiple items, e.g., handling "#authors/Q20980928,Q20895241,Q20895785" is not yet supported.</p><p>When wikipages are used for templates there are at least two important issues to consider: The template should be humanly readable as a wikipage and the information read should be untrusted as wikis are usually openly editable. Currently, a limited set of components are handled, see Table <ref type="table">2</ref>. The parsing of the components is based on a series of regular expressions. Synia will recognize MediaWiki headings and render them with h1, h2, and h3 HTML tags. SPARQL templates for Synia are stored on the wikipage in the Template:SPARQL Medi-aWiki template. Synia extracts the SPARQL code, interpolates the Q-and L-identifier(s), and sends the interpolated SPARQL to the SPARQL endpoint. The response is rendered as a table in the SPA using the DataTables JavaScript library or it may be rendered as a graph in an iframe with the graphing capabilities of the query service. For the ordinary wiki user, the template wikipage appears as ordinary wikipages with SPARQL as code examples, see Figure <ref type="figure" target="#fig_1">1</ref>. The wikipage may have multiple headings and SPARQL templates.</p><p>Other endpoints than the configured default can be queried.</p><p>Currently Synia abuses an endpoint parameter for the Template:SPARQL Media-Wiki template on Wikidata to specify the other endpoint.</p><p>An example using the approach is currently displayed at <ref type="url" target="https://www.wikidata.org/wiki/Wikidata:Synia:compound">https://www.wikidata.org/ wiki/Wikidata:Synia:compound</ref> where a panel for a SPARQL query goes to the endpoint of the <ref type="url" target="https://wikifcd.wikibase.cloud">https: //wikifcd.wikibase.cloud</ref> wiki <ref type="bibr" target="#b6">(Thornton et al., 2021)</ref>. This wiki has a Wikidata mapping property, so the Q-identifier can be matched across Wikibases to a Wikidata identifier.</p><p>Bootstrap, jQuery, and DataTables libraries are used. To avoid leaking browsing behavior the static files are hosted along with the SPA. Configuration, e.g., about the location of templates and the default endpoint is maintained in a separate JavaScript file.</p><p>A few aspects have so far been defined for Synia each with a few panels, e.g., author, work, venue, film, actor, compound, and lexeme. Figure <ref type="figure" target="#fig_2">2</ref> shows a screenshot of the actor aspect for the Wikidata entity Q294647 with two panels: a table and a bar chart.</p><p>To demonstrate that it is possible to use other template sites and other endpoints, I set up a template page at <ref type="url" target="https://www.wikidata.org/wiki/User:Fnielsen:Synia:index">https://www.wikidata.org/wiki/User: Fnielsen:Synia:index</ref> copying a query from Wiki-FCD and reconfigured a cloned version of Synia to use "<ref type="url" target="https://www.wikidata.org/wiki/User:Fnielsen:Synia">https://www.wikidata.org/wiki/User:Fnielsen:Synia</ref>:" as the template base URL and <ref type="url" target="https://wikifcd.wikibase.cloud/query">https://wikifcd. wikibase.cloud/query</ref> as the query service URL.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Discussion/Conclusions</head><p>The approach for the creation of new aspects and panels with Synia is more agile and wiki-like than Scholia's method. While the creation of a new panel in Scholia usually involves the creation of a new issue in GitHub, creation of a new branch, editing SPARQL and jinja2 code, commiting, pushing, merging the branch, testing, and deploying to Toolforge, a new panel with Synia is created by just editing a wikipage. Creating a new aspect with Synia can be done by creating a new wikipage, while for Scholia it would entail editing Python code as well as all the other steps involved in creating a panel. Discussions about new aspects or changes in Scholia take place on GitHub issue pages, while for Synia, discussions could take place on the wiki, e.g., the talk page associated with the templates.</p><p>Wikis with open editing, such as Wikidata, can be vandalized and security is an issue. If a malicious wiki editor adds a third-party endpoint then the browsing behavior of a Synia user will leak to the third-party site. The problem could be alleviated by having a set of allowed endpoints, e.g., Wikidata and Wikibase.cloud instances.</p><p>How language should best be handled is not clear. Figure <ref type="figure" target="#fig_3">3</ref> shows an aspect in Danish for a Danish company, so it is possible to control the language from a template. However, this approach "occupies" a specific URI pattern and a change of language is not possible without redoing much of the template.</p><p>Navigation with menu and search is currently missing in Synia as well as redirects and aspect-switching that all are available in Scholia. Instead of hardcoding such components in the Web application, it is envisioned that components in the templates on the wiki could control placement of menus and search forms.</p><p>SPARQL in MediaWiki templates may generate a problem as the pipe and the equality characters in SPARQL collide with the use of the characters to handle parameters in MediaWiki templates. Synia's simple regular expression parsing of the wikitext does not handle "{{!}}" that may be used to escape the pipe character in a MediaWiki template. A more elaborate parsing may be needed.</p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Template URI fragment example index</head><p>Main page venue-index #venue author #author/Q18618629 venue-topic #venue/Q15817015/topic/Q2013 lexeme #lexeme/L2310     </p></div><figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_0"><head></head><label></label><figDesc>Handling of components on the wikipage.</figDesc></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_1"><head>Figure 1 :</head><label>1</label><figDesc>Figure 1: Actor template at https://www.wikidata. org/wiki/Wikidata:Synia:actor.</figDesc><graphic coords="3,72.00,399.66,224.99,248.68" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_2"><head>Figure 2 :</head><label>2</label><figDesc>Figure 2: Rendered page for Wikidata entity Q294647 in the actor aspect of Synia at https://synia. toolforge.org/#actor/Q294647.</figDesc><graphic coords="3,315.00,72.47,225.00,271.66" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" xml:id="fig_3"><head>Figure 3 :</head><label>3</label><figDesc>Figure 3: Rendered page in Danish for a Danish company, https://synia.toolforge.org/ #danskvirksomhed/Q818846, with a control graph panel inspired from the CVRminer Web application.</figDesc><graphic coords="3,315.00,415.81,225.00,229.00" type="bitmap" /></figure>
+<figure xmlns="http://www.tei-c.org/ns/1.0" type="table" xml:id="tab_0"><head>Table 1 :</head><label>1</label><figDesc>Mapping between URI fragments and wikipages with SPARQL templates.</figDesc><table /></figure>
+                        <note xmlns="http://www.tei-c.org/ns/1.0" place="foot" xml:id="foot_0"><p>https://cvrminer.toolforge.org/. https://listeria.toolforge.org/.2023). In this abstract, I describe the extension of the approach, so it can be used more widely with only slight changes in configurations in and across different Wikibases, -including Wikidata.</p></note>
+                        <note xmlns="http://www.tei-c.org/ns/1.0" place="foot" xml:id="foot_1"><p>© Copyright held by the owner/author(s), published under Creative Commons CC BY 4.0 License</p></note>
+                </body>
+                <back>
+
+                        <div type="acknowledgement">
+<div><head>Acknowledgment</head><p>Thanks to the Scholia team, particular <rs type="person">Daniel Mietchen</rs> and <rs type="person">Egon Willighagen</rs>, for continued inspiration.</p></div>
+                        </div>                  <div type="references">
+
+                                <listBibl>
+
+<biblStruct xml:id="b0">
+        <monogr>
+                <title/>
+                <author>
+                        <persName><surname>Nielsen</surname></persName>
+                </author>
+                <imprint>
+                        <date type="published" when="2017">2017</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b1">
+        <analytic>
+                <title level="a" type="main">Scholia, Scientometrics and Wikidata</title>
+                <author>
+                        <persName><forename type="first">Daniel</forename><surname>Finn Årup Nielsen</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Egon</forename><surname>Mietchen</surname></persName>
+                </author>
+                <author>
+                        <persName><surname>Willighagen</surname></persName>
+                </author>
+        </analytic>
+        <monogr>
+                <title level="m">The Semantic Web: ESWC 2017 Satellite Events</title>
+                <imprint>
+                        <date type="published" when="2017-10">2017. October</date>
+                        <biblScope unit="page" from="237" to="259" />
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b2">
+        <monogr>
+                <title/>
+                <author>
+                        <persName><surname>Nielsen</surname></persName>
+                </author>
+                <imprint>
+                        <date type="published" when="2023">2023</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b3">
+        <monogr>
+                <title level="m" type="main">Environmental impact assessment reports in Wikidata and a Wikibase</title>
+                <author>
+                        <persName><forename type="first">Ivar</forename><surname>Finn Årup Nielsen</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Dario</forename><surname>Lyhne</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Annika</forename><surname>Garigliotti</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Emilia</forename><forename type="middle">Ravn</forename><surname>Butzbach</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Katja</forename><surname>Boess</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Lone</forename><surname>Hose</surname></persName>
+                </author>
+                <author>
+                        <persName><surname>Kørnøv</surname></persName>
+                </author>
+                <imprint>
+                        <date type="published" when="2023">2023</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b4">
+        <analytic>
+                <title level="a" type="main">Ordia: A Web application for Wikidata lexemes</title>
+                <author>
+                        <persName><surname>Finn Årup Nielsen</surname></persName>
+                </author>
+        </analytic>
+        <monogr>
+                <title level="m">The Semantic Web: ESWC 2019 Satellite Events</title>
+                <imprint>
+                        <date type="published" when="2019-05">2019. May</date>
+                        <biblScope unit="page" from="141" to="146" />
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b5">
+        <analytic>
+                <title level="a" type="main">Lane Rasberry and Daniel Mietchen</title>
+                <author>
+                        <persName><forename type="first">Mietchen</forename><surname>Rasberry</surname></persName>
+                </author>
+        </analytic>
+        <monogr>
+                <title level="j">Research Ideas and Outcomes</title>
+                <imprint>
+                        <biblScope unit="volume">8</biblScope>
+                        <date type="published" when="2022-09">2022. 2022. September</date>
+                </imprint>
+        </monogr>
+        <note>Scholia for Software</note>
+</biblStruct>
+
+<biblStruct xml:id="b6">
+        <monogr>
+                <title/>
+                <author>
+                        <persName><surname>Thornton</surname></persName>
+                </author>
+                <imprint>
+                        <date type="published" when="2021">2021</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b7">
+        <analytic>
+                <title level="a" type="main">Introducing WikiFCD: Many Food Composition Tables in a Single Knowledge Base</title>
+                <author>
+                        <persName><forename type="first">Katherine</forename><surname>Thornton</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Kenneth</forename><surname>Seals-Nutt</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Mika</forename><surname>Matsuzaki</surname></persName>
+                </author>
+        </analytic>
+        <monogr>
+                <title level="m">Proceedings of the Joint Ontology Workshops</title>
+                <meeting>the Joint Ontology Workshops</meeting>
+                <imprint>
+                        <date type="published" when="2021">2021. 2021</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b8">
+        <monogr>
+                <title/>
+                <author>
+                        <persName><surname>Willighagen</surname></persName>
+                </author>
+                <imprint>
+                        <date type="published" when="2018">2018</date>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+<biblStruct xml:id="b9">
+        <analytic>
+                <title level="a" type="main">Wikidata and Scholia as a hub linking chemical knowledge</title>
+                <author>
+                        <persName><forename type="first">Egon</forename><surname>Willighagen</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Denise</forename><surname>Slenter</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Daniel</forename><surname>Mietchen</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Chris</forename><forename type="middle">T</forename><surname>Evelo</surname></persName>
+                </author>
+                <author>
+                        <persName><forename type="first">Finn</forename><surname>Årup Nielsen</surname></persName>
+                </author>
+        </analytic>
+        <monogr>
+                <title level="m">11th International Conference on Chemical Structures. Program &amp; Abstracts</title>
+                <imprint>
+                        <date type="published" when="2018-05">2018. May</date>
+                        <biblScope unit="page">146</biblScope>
+                </imprint>
+        </monogr>
+</biblStruct>
+
+                                </listBibl>
+                        </div>
+                </back>
+        </text>
+</TEI>

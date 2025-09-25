@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+pymupdf4llm
+pytest
+python-multipart
+requests
+lxml
